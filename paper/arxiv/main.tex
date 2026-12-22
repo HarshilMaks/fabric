@@ -49,8 +49,9 @@
 \newcommand{\Designed}{\ev{designed}}
 \newcommand{\Tested}{\ev{tested}}
 \newcommand{\Computed}{\ev{computed}}
-\newcommand{\repourl}{\texttt{[repository URL withheld; to be added]}}
+\newcommand{\repourl}{\url{https://github.com/khushwant04/fabric}}
 \newcommand{\commit}{\code{f285f04}}
+\newcommand{\testcommit}{\code{df59d5f}}
 \definecolor{cfg}{HTML}{7451A6}
 \definecolor{gen}{HTML}{2878B5}
 \definecolor{ink}{HTML}{17202A}
@@ -116,8 +117,8 @@ checks show a one-command bootstrap enrolling a 96\,GiB Blackwell stamp that ser
 mixture-of-experts model, and enrolling a Cloud TPU v6e-1 VM whose first bring-up surfaced two
 portability defects; once fixed, the TPU deployment served end to end. An AWS Trainium stamp
 served after three further fixes. Two client-side sweeps through the edge across four silicon types
-(T4, RTX PRO 6000, TPU v6e-1, Trainium), run twice, completed every request and shows where each
-deployment saturates; because each silicon serves a different model, it compares deployments, not chips.
+(T4, RTX PRO 6000, TPU v6e-1, Trainium) completed every request and show where each
+deployment saturates; because each silicon serves a different model, they compare deployments, not chips.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -185,7 +186,7 @@ session key rather than a per-request coin flip.
   \item \textbf{Gateway-side agent governance}: run budgets, content-free traces and a
   tool-call guard, metered honestly (\cref{sec:agents}).
   \item \textbf{One accelerator abstraction} across NVIDIA GPUs, Google Cloud TPU and AWS
-  Inferentia/Trainium (Neuron), with an experience report of the first TPU bring-up
+  Inferentia/Trainium (Neuron), with experience reports of the first TPU and Neuron bring-ups
   (\cref{sec:accel}).
   \item An \textbf{evidence-classified evaluation} that reports defects as well as results
   (\cref{sec:eval}).
@@ -317,8 +318,10 @@ tool logic and serves on vLLM; (5) stamp agents send enrollment, heartbeats and 
 outbound only; (6) administrators reach the console through OIDC sign-in. Dashed lines are
 configuration-clock exchanges (routing table, desired state). Each stamp's accelerator node pool
 shows the three accelerator families the abstraction of \cref{sec:accel} admits, not the hardware
-installed in that stamp. All three paths are implemented and covered by the automated suites;
-NVIDIA results are measured, and the Cloud TPU path has served end to end on a v6e-1 VM. Kernel labels refer to an optional model-host setting on which no result in this paper
+installed in that stamp. A key vault holds secrets and signing keys, and a public container
+registry serves the gateway and agent images. All three accelerator paths are implemented and
+covered by the automated suites, and each has served end to end: NVIDIA GPUs, a Cloud TPU v6e-1
+and an AWS Trainium instance (\cref{sec:eval-silicon}). Kernel labels refer to an optional model-host setting on which no result in this paper
 depends (\cref{sec:limits}).}
 \label{fig:arch}
 \end{figure*}
@@ -412,7 +415,7 @@ placement on both compiled kinds.
 \centering
 \caption{One accelerator abstraction, three device models. The NVIDIA column is implemented and
 measured; the Cloud TPU and AWS Neuron columns are implemented and covered by the automated
-suites, with a point-in-time TPU bring-up.}
+suites, with point-in-time TPU and Trainium bring-ups.}
 \label{tab:accel}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -971,7 +974,7 @@ Class & Meaning and claims \\
 \midrule
 \Simulated{} & Production gateway, simulated hosts; compares strategies, not absolute latency. Routing study, 5~Nov 2026 \\
 \Computed{} & Deterministic run of shipped code on synthetic keys. Policy split, 17~Nov 2026 \\
-\Tested{} & Automated suites at \commit{}. Edge, policies, guard, runs, prefix routing, agent SDK, Go agent and operator, TPU and Neuron paths \\
+\Tested{} & Automated suites at \testcommit{}. Edge, policies, guard, runs, prefix routing, agent SDK, Go agent and operator, TPU and Neuron paths \\
 \PointInTime{} & One live observation on a stated date. 16~Nov: Blackwell stamp, guard 3/3, SDK smoke 8/8, parser incident. 17~Nov: TPU v6e-1 bring-up, then end-to-end serving after the fix. 24~Nov: Trainium bring-up and serving; two four-silicon sweeps through the edge \\
 \Measured{} & Retained logs from a named run. 6~Oct: T4 cold-start stages \\
 \DevOnly{} & Kernel microbenchmarks; not in serving \\
@@ -1074,7 +1077,7 @@ confirming \cref{prop:split}(b) for the edge/stamp agreement. Raising a canary f
 the canary (\cref{prop:split}(c)).
 
 \paragraph*{Automated tests (\Tested{})}
-The suites at \commit{} cover each condition, first match, determinism and the subset property,
+The suites at \testcommit{} cover each condition, first match, determinism and the subset property,
 fallback chains and cycles, copy identity, parity with \textsc{Decide} at the stamp and in the
 simulate API, every fallback condition, no fallback after a stream starts, edge/stamp agreement,
 \code{prefer}/\code{pin}, tenant isolation, immutable versions and rollback, and routing from
@@ -1100,11 +1103,12 @@ refuses a deployment-supplied parser that contradicts a model's native template,
 validator warns when a tool-receiving rule targets a deployment without one.
 
 \paragraph*{Automated tests (\Tested{})}
-Run on 17~Nov 2026 at \commit{} in a CPU-only container, the data-plane suite reported 860
+Re-run on 7~Dec 2026 at \testcommit{} in a CPU-only container, the data-plane suite reported 860
 passed and 2 skipped test cases (parametrized cases counted individually), including the real
 OpenAI Agents SDK against the gateway with a scripted host, guard repair and billing, and edge
-refusal, failover and no-replay tests. The control-plane suite reported 327 passed and 20 skipped; the skipped cases need a
-PostgreSQL server (among them the row-level-security tests), which this run did not provide.
+refusal, failover and no-replay tests. The control-plane suite reported 339 passed and 20 skipped
+on SQLite and, against PostgreSQL~16 under a role that is neither superuser nor \code{BYPASSRLS},
+357 passed and 2 skipped, with the row-level-security tests running and passing.
 
 \subsection{RQ4: Heterogeneous bring-up and cold start}
 \label{sec:eval-coldstart}
@@ -1346,10 +1350,14 @@ accelerator-level metrics yet, so their throughput is client-observed only. GPU 
 small one) is designed but not implemented.
 
 \paragraph*{Kernel work}
-A fused decode-step kernel for the gated-delta recurrence was measured at 1.81$\times$ the stock
-operation at batch 1 inside a CUDA graph on T4 (20.37 vs.\ 11.30\,$\mu$s) with bit-identical
-outputs, reaching parity at 16--32 sequences (\DevOnly{}). It is an optional model-host setting,
-not registered under the vLLM release the stamps run, and we claim no end-to-end benefit.
+A fused decode-step kernel for the gated-delta recurrence was compared with the stock operation
+inside CUDA graphs on a T4 (\DevOnly{}). The default one-warp tile passed the exact state
+comparison and ran at 0.994 to 1.108 times the stock speed across batch sizes 1, 4, 8 and 16 and
+two model shapes. The best swept tile that passed its own check reached 1.804 times at batch~1,
+but both sweeps are marked as failed because some multi-warp candidates did not reproduce the
+stock FP32 state exactly. The kernel is an optional model-host setting, is not registered under
+the vLLM release the stamps run and has not been enabled in production; we claim no end-to-end
+benefit.
 
 \paragraph*{Evaluation plan}
 The evaluation that would close these gaps is: (1) replay the routing workloads against real
@@ -1380,7 +1388,7 @@ and production edge failover remain stated future work.
 \section{Reproducibility and Evidence Map}
 \label{app:repro}
 {\raggedright
-Source code and records: \repourl, commit \commit. All plotted and quoted values are read from
+Source code and records: \repourl, commit \testcommit{} (code counts were taken at \commit). All plotted and quoted values are read from
 the repository: \code{paper/data/evidence.json} (evidence register: the 16~Nov live observations
 the 17~Nov TPU bring-up, the 24~Nov Trainium bring-up and the 24~Nov four-silicon sweeps, all with
 scope ``point-in-time live check''; the 6~Oct cold-start
@@ -1396,12 +1404,14 @@ harness of \cref{sec:eval-silicon} are \code{scripts/demo/feature\_demo.py} and 
 the GPU VM is reproducible from \code{infra/gcp/rtx-pro-6000}. Operational identifiers (hostnames, cloud
 resource names, addresses, credentials) are omitted by design.\par}
 
-\section*{Acknowledgment}
-[To be added by the authors. Per arXiv policy, disclose here any use of generative tools in
-preparing the manuscript or the software, and acknowledge funding and compute providers.]
-
-\IEEEtriggeratref{26}
+% Keep the whole reference list on one page: start a fresh page, set it slightly smaller
+% and break the column so the two columns end level.
+\clearpage
+\IEEEtriggeratref{21}
+\begingroup
+\def\footnotesize{\fontsize{7.8}{8.7}\selectfont}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+\endgroup
 
 \end{document}

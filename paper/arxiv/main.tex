@@ -1404,8 +1404,14 @@ harness of \cref{sec:eval-silicon} are \code{scripts/demo/feature\_demo.py} and 
 the GPU VM is reproducible from \code{infra/gcp/rtx-pro-6000}. Operational identifiers (hostnames, cloud
 resource names, addresses, credentials) are omitted by design.\par}
 
-\IEEEtriggeratref{24}
+% Keep the whole reference list on one page: start a fresh page, set it slightly smaller
+% and break the column so the two columns end level.
+\clearpage
+\IEEEtriggeratref{21}
+\begingroup
+\def\footnotesize{\fontsize{7.8}{8.7}\selectfont}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+\endgroup
 
 \end{document}

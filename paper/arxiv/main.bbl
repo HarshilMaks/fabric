@@ -22,9 +22,9 @@
 \BIBdecl
 
 \bibitem{priorpaper}
-A.~One \emph{et~al.}, ``Between intent and tokens: Two-clock governance for
-  managed language-model serving,'' Technical manuscript, September 2026;
-  included in the source repository under \texttt{paper/}, 2026.
+K.~Sanwalot, ``Between intent and tokens: Two-clock governance for managed
+  language-model serving,'' Technical manuscript, September 2026; included in
+  the source repository under \texttt{paper/}, 2026.
 
 \bibitem{stamps}
 {Microsoft}, ``Deployment stamps pattern,'' Azure Architecture Center,
